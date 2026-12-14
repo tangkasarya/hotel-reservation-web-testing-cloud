@@ -1,0 +1,13 @@
+{
+  "name": "hotel-reservation-backend",
+  "version": "1.0.0",
+  "description": "Backend API untuk Sistem Reservasi Hotel Mini (Cloud-Ready)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=../.env src/index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Reservasi — Sistem Reservasi Hotel Mini</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              'Inter',
+              '-apple-system',
+              'BlinkMacSystemFont',
+              '"Segoe UI"',
+              'Roboto',
+              'sans-serif',
+            ],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-slate-50 text-slate-800 antialiased">
+  <!-- Navbar Konsisten -->
+  <header class="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 text-white shadow-md">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Brand -->
+      <a href="/" class="flex items-center gap-3 focus:outline-none">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
+          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 21V7a2 2 0 012-2h6a2 2 0 012 2v14m0-10h4a2 2 0 012 2v8M8 9h2m-2 4h2m-2 4h2m6-2h2" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-base font-bold tracking-tight sm:text-lg">Sistem Reservasi Hotel Mini</span>
+          <span class="hidden text-xs text-blue-100 sm:block">Manajemen reservasi kamar hotel berbasis web</span>
+        </div>
+      </a>
+
+      <!-- Menu Navigasi & Status Health -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <nav aria-label="Navigasi Utama" class="flex items-center rounded-xl bg-blue-800/35 p-1 ring-1 ring-white/15">
+          <a
+            href="/"
+            class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold text-blue-100 transition hover:bg-white/15 hover:text-white sm:text-sm"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Buat Reservasi</span>
+          </a>
+          <a
+            href="/data.html"
+            aria-current="page"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-blue-700 shadow-sm transition sm:text-sm"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            <span>Data Reservasi</span>
+          </a>
+        </nav>
+
+        <button
+          type="button"
+          id="healthPill"
+          title="Klik untuk memeriksa ulang status /health"
+          class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-sm transition hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white/60"
+        >
+          <span id="healthDot" class="h-2.5 w-2.5 rounded-full bg-amber-300 ring-4 ring-amber-300/30" aria-hidden="true"></span>
+          <span id="healthText">Memeriksa /health...</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
+    <!-- Ringkasan Singkat (Stats Bar) -->
+    <section aria-label="Ringkasan Reservasi" class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Reservasi</p>
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </span>
+        </div>
+        <p id="statTotal" class="mt-2 text-2xl font-bold text-slate-900">0</p>
+        <p class="mt-0.5 text-xs text-slate-500">Reservasi aktif</p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-sky-200">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Standard</p>
+          <span class="inline-flex items-center rounded-md bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700 ring-1 ring-inset ring-sky-200">STD</span>
+        </div>
+        <p id="statStandard" class="mt-2 text-2xl font-bold text-slate-900">0</p>
+        <p class="mt-0.5 text-xs text-slate-500">Kamar Standard</p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Deluxe</p>
+          <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">DLX</span>
+        </div>
+        <p id="statDeluxe" class="mt-2 text-2xl font-bold text-slate-900">0</p>
+        <p class="mt-0.5 text-xs text-slate-500">Kamar Deluxe</p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-200">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Suite</p>
+          <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200">STE</span>
+        </div>
+        <p id="statSuite" class="mt-2 text-2xl font-bold text-slate-900">0</p>
+        <p class="mt-0.5 text-xs text-slate-500">Kamar Suite</p>
+      </div>
+    </section>
+
+    <!-- Tabel Daftar Reservasi -->
+    <section aria-labelledby="listHeading" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-2.5">
+          <h1 id="listHeading" class="text-lg font-bold text-slate-900">Daftar Reservasi</h1>
+          <span
+            id="reservationCount"
+            class="inline-flex min-w-[1.75rem] items-center justify-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700 ring-1 ring-inset ring-blue-200"
+          >
+            0
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="refreshBtn"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <svg id="refreshIcon" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="refreshLabel">Refresh</span>
+          </button>
+
+          <a
+            href="/"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Buat Reservasi</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+          <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th scope="col" class="whitespace-nowrap px-4 py-3">ID</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3">Tamu</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3">Tipe Kamar</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3">Jadwal Menginap</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3">Jumlah</th>
+              <th scope="col" class="px-4 py-3">Catatan</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="reservationsBody" class="divide-y divide-slate-100 bg-white">
+            <tr>
+              <td colspan="7" class="px-6 py-12 text-center text-sm text-slate-500">
+                Memuat data reservasi...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Container Notifikasi Toast -->
+  <div
+    id="toastContainer"
+    aria-live="polite"
+    aria-atomic="true"
+    class="pointer-events-none fixed bottom-5 right-5 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0"
+  ></div>
+
+  <script>
+    const healthPill = document.getElementById('healthPill');
+    const healthDot = document.getElementById('healthDot');
+    const healthText = document.getElementById('healthText');
+    const statTotal = document.getElementById('statTotal');
+    const statStandard = document.getElementById('statStandard');
+    const statDeluxe = document.getElementById('statDeluxe');
+    const statSuite = document.getElementById('statSuite');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const refreshIcon = document.getElementById('refreshIcon');
+    const refreshLabel = document.getElementById('refreshLabel');
+    const reservationsBody = document.getElementById('reservationsBody');
+    const reservationCount = document.getElementById('reservationCount');
+    const toastContainer = document.getElementById('toastContainer');
+
+    function calculateNights(checkIn, checkOut) {
+      const start = new Date(`${checkIn}T00:00:00Z`);
+      const end = new Date(`${checkOut}T00:00:00Z`);
+      const diff = Math.round((end - start) / (1000 * 60 * 60 * 24));
+      return diff > 0 ? diff : 0;
+    }
+
+    function showToast(message, type = 'success') {
+      const isSuccess = type === 'success';
+      const toast = document.createElement('div');
+      toast.role = 'status';
+      toast.className = [
+        'pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg transition-all duration-300',
+        'translate-y-2 opacity-0',
+        isSuccess
+          ? 'border-emerald-200 bg-white text-slate-800'
+          : 'border-red-200 bg-white text-slate-800',
+      ].join(' ');
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = [
+        'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
+        isSuccess ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600',
+      ].join(' ');
+      iconWrap.innerHTML = isSuccess
+        ? '<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
+        : '<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>';
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'min-w-0 flex-1';
+
+      const title = document.createElement('p');
+      title.className = isSuccess
+        ? 'text-xs font-bold text-emerald-700'
+        : 'text-xs font-bold text-red-700';
+      title.textContent = isSuccess ? 'Berhasil' : 'Terjadi Kesalahan';
+
+      const body = document.createElement('p');
+      body.className = 'mt-0.5 text-xs text-slate-600 break-words';
+      body.textContent = message;
+
+      textWrap.appendChild(title);
+      textWrap.appendChild(body);
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.ariaLabel = 'Tutup notifikasi';
+      closeBtn.className = 'rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600';
+      closeBtn.innerHTML =
+        '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>';
+
+      const dismiss = () => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 250);
+      };
+
+      closeBtn.addEventListener('click', dismiss);
+
+      toast.appendChild(iconWrap);
+      toast.appendChild(textWrap);
+      toast.appendChild(closeBtn);
+      toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(dismiss, 4200);
+    }
+
+    function setHealthBadgeState(state, text) {
+      healthText.textContent = text;
+
+      if (state === 'healthy') {
+        healthPill.className =
+          'inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-white/60';
+        healthDot.className = 'h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/25';
+      } else if (state === 'unhealthy') {
+        healthPill.className =
+          'inline-flex items-center gap-2 rounded-full border border-red-200/90 bg-red-50 px-3.5 py-1.5 text-xs font-semibold text-red-800 shadow-sm transition hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-white/60';
+        healthDot.className = 'h-2.5 w-2.5 rounded-full bg-red-500 ring-4 ring-red-500/25';
+      } else {
+        healthPill.className =
+          'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-sm transition hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white/60';
+        healthDot.className = 'h-2.5 w-2.5 rounded-full bg-amber-300 ring-4 ring-amber-300/30';
+      }
+    }
+
+    async function checkHealth() {
+      setHealthBadgeState('loading', 'Memeriksa /health...');
+      try {
+        const res = await fetch('/health', { cache: 'no-store' });
+        const payload = await res.json().catch(() => ({}));
+        if (res.ok && payload.status === 'ok') {
+          setHealthBadgeState('healthy', `Server Sehat · DB ${payload.database || 'connected'}`);
+        } else {
+          setHealthBadgeState('unhealthy', `Gangguan · DB ${payload.database || 'disconnected'}`);
+        }
+      } catch (_err) {
+        setHealthBadgeState('unhealthy', 'Backend tidak terjangkau');
+      }
+    }
+
+    function updateStats(items) {
+      let standardCount = 0;
+      let deluxeCount = 0;
+      let suiteCount = 0;
+
+      for (const item of items) {
+        const type = String(item.room_type || '').trim().toLowerCase();
+        if (type === 'standard') standardCount += 1;
+        else if (type === 'deluxe') deluxeCount += 1;
+        else if (type === 'suite') suiteCount += 1;
+      }
+
+      statTotal.textContent = String(items.length);
+      statStandard.textContent = String(standardCount);
+      statDeluxe.textContent = String(deluxeCount);
+      statSuite.textContent = String(suiteCount);
+    }
+
+    function getRoomBadgeClasses(roomType) {
+      const normalized = String(roomType || '').trim().toLowerCase();
+      if (normalized === 'standard') {
+        return 'bg-sky-50 text-sky-700 ring-sky-200';
+      }
+      if (normalized === 'deluxe') {
+        return 'bg-blue-50 text-blue-700 ring-blue-200';
+      }
+      if (normalized === 'suite') {
+        return 'bg-indigo-50 text-indigo-700 ring-indigo-200';
+      }
+      return 'bg-slate-100 text-slate-700 ring-slate-200';
+    }
+
+    function renderEmptyState(titleText, subtitleText, showCreateLink = false) {
+      reservationsBody.innerHTML = '';
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 7;
+      td.className = 'px-6 py-12 text-center';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'mx-auto flex max-w-xs flex-col items-center';
+
+      const iconBox = document.createElement('div');
+      iconBox.className = 'mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sky-50 text-blue-500';
+      iconBox.innerHTML =
+        '<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>';
+
+      const title = document.createElement('p');
+      title.className = 'text-sm font-semibold text-slate-700';
+      title.textContent = titleText;
+
+      const sub = document.createElement('p');
+      sub.className = 'mt-1 text-xs text-slate-500';
+      sub.textContent = subtitleText;
+
+      wrap.appendChild(iconBox);
+      wrap.appendChild(title);
+      wrap.appendChild(sub);
+
+      if (showCreateLink) {
+        const cta = document.createElement('a');
+        cta.href = '/';
+        cta.className =
+          'mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700';
+        cta.textContent = '+ Buat Reservasi Baru';
+        wrap.appendChild(cta);
+      }
+
+      td.appendChild(wrap);
+      tr.appendChild(td);
+      reservationsBody.appendChild(tr);
+    }
+
+    function renderReservations(items) {
+      reservationCount.textContent = String(items.length);
+      updateStats(items);
+      reservationsBody.innerHTML = '';
+
+      if (!items.length) {
+        renderEmptyState(
+          'Belum ada data reservasi',
+          'Mulai dengan membuat reservasi kamar pertama melalui halaman Buat Reservasi.',
+          true
+        );
+        return;
+      }
+
+      for (const item of items) {
+        const tr = document.createElement('tr');
+        tr.className = 'transition-colors hover:bg-sky-50/50';
+
+        const tdId = document.createElement('td');
+        tdId.className = 'whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-slate-500';
+        tdId.textContent = `#${item.id}`;
+        tr.appendChild(tdId);
+
+        const tdName = document.createElement('td');
+        tdName.className = 'whitespace-nowrap px-4 py-3.5 font-semibold text-slate-900';
+        tdName.textContent = item.guest_name;
+        tr.appendChild(tdName);
+
+        const tdRoom = document.createElement('td');
+        tdRoom.className = 'whitespace-nowrap px-4 py-3.5';
+        const roomBadge = document.createElement('span');
+        roomBadge.className = `inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${getRoomBadgeClasses(item.room_type)}`;
+        roomBadge.textContent = item.room_type;
+        tdRoom.appendChild(roomBadge);
+        tr.appendChild(tdRoom);
+
+        const tdDates = document.createElement('td');
+        tdDates.className = 'whitespace-nowrap px-4 py-3.5 text-slate-700';
+        const dateRange = document.createElement('div');
+        dateRange.className = 'font-medium';
+        dateRange.textContent = `${item.check_in} → ${item.check_out}`;
+        tdDates.appendChild(dateRange);
+        const nights = calculateNights(item.check_in, item.check_out);
+        if (nights > 0) {
+          const nightSub = document.createElement('div');
+          nightSub.className = 'text-xs text-slate-500';
+          nightSub.textContent = `${nights} malam`;
+          tdDates.appendChild(nightSub);
+        }
+        tr.appendChild(tdDates);
+
+        const tdGuests = document.createElement('td');
+        tdGuests.className = 'whitespace-nowrap px-4 py-3.5 text-slate-700';
+        tdGuests.textContent = `${item.guests} orang`;
+        tr.appendChild(tdGuests);
+
+        const tdNotes = document.createElement('td');
+        tdNotes.className = 'max-w-[220px] px-4 py-3.5 text-xs text-slate-600';
+        tdNotes.textContent = item.notes || '-';
+        tr.appendChild(tdNotes);
+
+        const tdAction = document.createElement('td');
+        tdAction.className = 'whitespace-nowrap px-4 py-3.5 text-right';
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className =
+          'inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:border-red-600 hover:bg-red-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500/25 disabled:cursor-not-allowed disabled:opacity-60';
+        deleteBtn.textContent = 'Hapus';
+        deleteBtn.addEventListener('click', () => handleDelete(item.id, item.guest_name, deleteBtn));
+        tdAction.appendChild(deleteBtn);
+        tr.appendChild(tdAction);
+
+        reservationsBody.appendChild(tr);
+      }
+    }
+
+    async function loadReservations(showErrorToast = true) {
+      refreshBtn.disabled = true;
+      refreshIcon.classList.add('animate-spin');
+      refreshLabel.textContent = 'Memuat...';
+
+      try {
+        const res = await fetch('/api/reservations', { cache: 'no-store' });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(payload.error || 'Gagal memuat daftar reservasi.');
+        }
+        renderReservations(Array.isArray(payload.data) ? payload.data : []);
+      } catch (err) {
+        updateStats([]);
+        reservationCount.textContent = '0';
+        renderEmptyState(
+          'Gagal memuat data reservasi',
+          'Pastikan backend dan database PostgreSQL aktif, lalu klik Refresh.',
+          false
+        );
+        if (showErrorToast) {
+          showToast(err.message, 'error');
+        }
+      } finally {
+        refreshBtn.disabled = false;
+        refreshIcon.classList.remove('animate-spin');
+        refreshLabel.textContent = 'Refresh';
+      }
+    }
+
+    async function handleDelete(id, guestName, button) {
+      const confirmed = window.confirm(`Hapus reservasi #${id} atas nama "${guestName}"?`);
+      if (!confirmed) return;
+
+      button.disabled = true;
+      button.textContent = 'Menghapus...';
+
+      try {
+        const res = await fetch(`/api/reservations/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(payload.error || 'Gagal menghapus reservasi.');
+        }
+        showToast(payload.message || 'Reservasi berhasil dihapus.', 'success');
+        await loadReservations(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+        button.disabled = false;
+        button.textContent = 'Hapus';
+      }
+    }
+
+    refreshBtn.addEventListener('click', () => {
+      checkHealth();
+      loadReservations(true);
+    });
+
+    healthPill.addEventListener('click', checkHealth);
+
+    checkHealth();
+    loadReservations(false);
+  </script>
+</body>
+</html>
